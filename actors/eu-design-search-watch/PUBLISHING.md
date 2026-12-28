@@ -15,6 +15,8 @@ Offen bis zum Sandbox-Test:
 - Kommen Vorschaubilder an, und wie hoch ist das Anfragelimit?
 - Akzeptiert das EUIPO die Serveradressen von Apify?
 
+Der private Actor ist in Apify angelegt und gebaut: Titel, Kurzbeschreibung, Bild, SEO-Texte und eingeschränkte Berechtigungen sind gesetzt.
+
 ## Zugangsdaten eintragen
 
 Client ID und Secret gehören nur in die Umgebungsvariablen des Actors: Apify Console, Actor öffnen, **Source**, **Environment variables**.
@@ -26,15 +28,16 @@ Client ID und Secret gehören nur in die Umgebungsvariablen des Actors: Apify Co
 | `EUIPO_ENVIRONMENT` | zuerst `sandbox`, später `production` | nein |
 | `EUIPO_SELF_CHECK` | `true` nur für den Sandbox-Test | nein |
 
-Sandbox und Echtbetrieb haben getrennte Zugangsdaten. Änderungen wirken erst nach einem neuen Build.
+Die beiden unteren Werte sind für den Sandbox-Test schon eingetragen. Sandbox und Echtbetrieb haben getrennte Zugangsdaten. Änderungen wirken erst nach einem neuen Build.
 
 ## Reihenfolge
 
 1. Sandbox-Zugang eintragen, Build und einen Lauf starten. Der Bericht steht im Key-Value-Store unter `SELF_CHECK`.
 2. Auffälligkeiten beheben, `EUIPO_SELF_CHECK` löschen und jeden Modus einmal in der Sandbox laufen lassen.
 3. Zugang für den Echtbetrieb eintragen, `EUIPO_ENVIRONMENT` auf `production` stellen und wieder jeden Modus testen.
-4. Preise einrichten (unten), Bild `assets/icon.png` hochladen, Berechtigungen auf **Limited permissions** stellen.
-5. Beschreibung gegen das echte Verhalten prüfen und veröffentlichen.
+4. Unter **Publishing** das öffentliche Profil und die Zahlungsdaten hinterlegen, danach die Preise einrichten (unten).
+5. Nach dem Merge unter **Source** den Branch auf `main` umstellen und neu bauen.
+6. Beschreibung gegen das echte Verhalten prüfen und veröffentlichen.
 
 ## Preise (Pay per event)
 
