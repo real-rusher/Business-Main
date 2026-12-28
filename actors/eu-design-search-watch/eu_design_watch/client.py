@@ -14,7 +14,7 @@ import httpx
 from .errors import ConfigurationError, NotFoundError, QuotaError, RegisterError
 from .settings import Environment, Language
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"apify.{__name__}")
 
 MIN_PAGE_SIZE = 10
 MAX_PAGE_SIZE = 100
@@ -220,6 +220,13 @@ class DesignSearchClient:
     @staticmethod
     def _raise_for(response: httpx.Response) -> None:
         code = response.status_code
+        try:
+            problem = response.json()
+            detail = str(problem.get("detail") or problem.get("title") or "")[:300]
+        except (ValueError, AttributeError):
+            detail = ""
+        if code != 404:
+            logger.warning("EUIPO answered %d: %s", code, detail or "no details")
         if 300 <= code < 400:
             raise RegisterError(
                 "EUIPO refused the server address of this run. Please start the run again"
@@ -231,11 +238,6 @@ class DesignSearchClient:
                 "EUIPO refused access to the design register. This is a problem on our side, "
                 "please report it in the Issues tab"
             )
-        try:
-            problem = response.json()
-            detail = str(problem.get("detail") or problem.get("title") or "")[:300]
-        except (ValueError, AttributeError):
-            detail = ""
         raise RegisterError(f"EUIPO rejected the request ({code}). {detail}".strip())
 
 

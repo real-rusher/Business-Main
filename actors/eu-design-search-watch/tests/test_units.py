@@ -210,3 +210,16 @@ async def test_self_check_reports_every_open_question() -> None:
     assert all(entry["ok"] for entry in checks.values()), report
     assert report["term.quotedWildcard.en"]["result"] == 1
     assert "test-secret" not in str(report)
+
+
+async def test_refusal_reason_is_logged(caplog: pytest.LogCaptureFixture) -> None:
+    fake = FakeEuipo([])
+    client, _ = make_client(fake)
+    fake.failures = [
+        httpx.Response(403, json={"title": "Forbidden", "detail": "Not registered to plan."})
+    ]
+    async with client:
+        with pytest.raises(ConfigurationError):
+            await client.search_page("status==REGISTERED")
+    assert "403: Not registered to plan." in caplog.text
+    assert "test-secret" not in caplog.text

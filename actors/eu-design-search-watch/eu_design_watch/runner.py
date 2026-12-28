@@ -27,7 +27,7 @@ from .records import compare, snapshot, to_row
 from .settings import ActorInput, Environment, Mode
 from .watch import WatchState
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"apify.{__name__}")
 
 CHUNK_SIZE = 25
 WATCH_SCAN_LIMIT = 5_000

@@ -10,7 +10,7 @@ from typing import Any
 
 from apify import Actor
 
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(f"apify.{__name__}")
 
 EVENT_DESIGN = "design-result"
 EVENT_CHANGE = "watch-change"
