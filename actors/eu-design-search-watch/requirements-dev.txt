@@ -1,0 +1,7 @@
+-r requirements.txt
+jsonschema
+mypy
+pytest
+pytest-asyncio
+ruff
+types-jsonschema

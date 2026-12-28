@@ -1,0 +1,24 @@
+{
+    "actorOutputSchemaVersion": 1,
+    "title": "Output of EU Design Search & Watch",
+    "properties": {
+        "designs": {
+            "type": "string",
+            "title": "Designs",
+            "description": "All delivered designs",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+        },
+        "changes": {
+            "type": "string",
+            "title": "Changes",
+            "description": "New and changed designs in watch mode",
+            "template": "{{links.apiDefaultDatasetUrl}}/items?view=changes"
+        },
+        "summary": {
+            "type": "string",
+            "title": "Run summary",
+            "description": "Total matches per product term and watch statistics",
+            "template": "{{links.apiDefaultKeyValueStoreUrl}}/records/SUMMARY"
+        }
+    }
+}

@@ -1,0 +1,57 @@
+# Veröffentlichung
+
+Interne Anleitung für die Betreiber. Sie erscheint nicht im Store.
+
+## Stand
+
+Alle Tests laufen gegen einen Nachbau, der die veröffentlichte Schnittstellenbeschreibung (Design Search API 1.1.0) und deren Abfragesprache prüft. **Mit echten EUIPO-Daten ist noch nichts getestet.**
+
+Offen bis zum Sandbox-Test:
+
+- Findet die Suche Teilwörter (`"*lamp*"`), auch bei anderer Groß- und Kleinschreibung?
+- In welchen Sprachen sind Produktbegriffe durchsuchbar?
+- Schließt eine Hauptklasse wie `26` alle Unterklassen ein?
+- Klappt das Blättern bis Treffer 5.000?
+- Kommen Vorschaubilder an, und wie hoch ist das Anfragelimit?
+- Akzeptiert das EUIPO die Serveradressen von Apify?
+
+## Zugangsdaten eintragen
+
+Client ID und Secret gehören nur in die Umgebungsvariablen des Actors: Apify Console, Actor öffnen, **Source**, **Environment variables**.
+
+| Name | Wert | Secret |
+| --- | --- | --- |
+| `EUIPO_CLIENT_ID` | Client ID aus dem EUIPO-Portal | ja |
+| `EUIPO_CLIENT_SECRET` | Client Secret aus dem EUIPO-Portal | ja |
+| `EUIPO_ENVIRONMENT` | zuerst `sandbox`, später `production` | nein |
+| `EUIPO_SELF_CHECK` | `true` nur für den Sandbox-Test | nein |
+
+Sandbox und Echtbetrieb haben getrennte Zugangsdaten. Änderungen wirken erst nach einem neuen Build.
+
+## Reihenfolge
+
+1. Sandbox-Zugang eintragen, Build und einen Lauf starten. Der Bericht steht im Key-Value-Store unter `SELF_CHECK`.
+2. Auffälligkeiten beheben, `EUIPO_SELF_CHECK` löschen und jeden Modus einmal in der Sandbox laufen lassen.
+3. Zugang für den Echtbetrieb eintragen, `EUIPO_ENVIRONMENT` auf `production` stellen und wieder jeden Modus testen.
+4. Preise einrichten (unten), Bild `assets/icon.png` hochladen, Berechtigungen auf **Limited permissions** stellen.
+5. Beschreibung gegen das echte Verhalten prüfen und veröffentlichen.
+
+## Preise (Pay per event)
+
+| Ereignis | Preis | Hinweis |
+| --- | --- | --- |
+| `apify-actor-start` | 0,005 $ | rechnet Apify selbst ab |
+| `design-result` | 0,009 $ | Hauptereignis |
+| `watch-change` | 0,02 $ | |
+| `thumbnail` | 0,002 $ | |
+
+`apify-default-dataset-item` muss entfernt werden, sonst zahlen Kunden jede Zeile doppelt.
+
+## Entwicklung
+
+```bash
+python -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/pytest
+.venv/bin/ruff check . && .venv/bin/mypy
+```

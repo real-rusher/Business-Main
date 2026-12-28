@@ -1,0 +1,450 @@
+{
+  "title": "Subset of the EUIPO Design Search API 1.1.0 contract used by this Actor",
+  "source": "https://dev.euipo.europa.eu/product/design-search_110",
+  "checked": "2026-12-28",
+  "components": {
+    "schemas": {
+      "ApplicantList": {
+        "items": {
+          "$ref": "#/components/schemas/Person"
+        },
+        "minItems": 1,
+        "type": "array"
+      },
+      "ApplicationDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "ApplicationNumber": {
+        "maxLength": 9,
+        "minLength": 9,
+        "pattern": "^\\d{9}$",
+        "type": "string"
+      },
+      "Design": {
+        "additionalProperties": false,
+        "properties": {
+          "applicants": {
+            "$ref": "#/components/schemas/ApplicantList"
+          },
+          "applicationDate": {
+            "$ref": "#/components/schemas/ApplicationDate"
+          },
+          "applicationNumber": {
+            "$ref": "#/components/schemas/ApplicationNumber"
+          },
+          "designNumber": {
+            "$ref": "#/components/schemas/DesignNumber"
+          },
+          "designRepresentationMeans": {
+            "$ref": "#/components/schemas/DesignRepresentationMeans"
+          },
+          "designers": {
+            "items": {
+              "$ref": "#/components/schemas/Designer"
+            },
+            "type": "array"
+          },
+          "expiryDate": {
+            "$ref": "#/components/schemas/ExpiryDate"
+          },
+          "locarnoClasses": {
+            "$ref": "#/components/schemas/LocarnoClasses"
+          },
+          "locarnoClassification": {
+            "$ref": "#/components/schemas/LocarnoClassDetails"
+          },
+          "productIndications": {
+            "$ref": "#/components/schemas/ProductIndication"
+          },
+          "registrationDate": {
+            "$ref": "#/components/schemas/RegistrationDate"
+          },
+          "renewalStatus": {
+            "enum": [
+              "NOT_TO_BE_RENEWED",
+              "RENEWAL_PERIOD_TO_START",
+              "RENEWAL_PERIOD_OPEN",
+              "RENEWAL_IN_PROCESS",
+              "RENEWAL_PROCESS_BLOCKED",
+              "RENEWAL_PERIOD_LAPSED",
+              "INVALID_FOR_RENEWAL"
+            ],
+            "type": "string"
+          },
+          "representatives": {
+            "$ref": "#/components/schemas/RepresentativeList"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          },
+          "statusDate": {
+            "format": "date",
+            "type": "string"
+          },
+          "verbalElement": {
+            "maxLength": 512,
+            "type": "string"
+          },
+          "views": {
+            "items": {
+              "$ref": "#/components/schemas/View"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "DesignNumber": {
+        "maxLength": 14,
+        "minLength": 14,
+        "pattern": "^\\d{9}-\\d{4}$",
+        "type": "string"
+      },
+      "DesignRepresentationMeans": {
+        "enum": [
+          "STATIC",
+          "3D",
+          "VIDEO"
+        ],
+        "type": "string"
+      },
+      "DesignSearchResult": {
+        "additionalProperties": false,
+        "properties": {
+          "designs": {
+            "items": {
+              "$ref": "#/components/schemas/DesignSearchResultItem"
+            },
+            "maxItems": 100,
+            "type": "array"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageNumber"
+          },
+          "size": {
+            "$ref": "#/components/schemas/PageSize"
+          },
+          "totalElements": {
+            "$ref": "#/components/schemas/TotalElements"
+          },
+          "totalPages": {
+            "$ref": "#/components/schemas/TotalPages"
+          }
+        },
+        "required": [
+          "designs",
+          "size",
+          "totalElements",
+          "totalPages",
+          "page"
+        ],
+        "type": "object"
+      },
+      "DesignSearchResultItem": {
+        "additionalProperties": false,
+        "properties": {
+          "applicantReference": {
+            "$ref": "#/components/schemas/PersonalReference"
+          },
+          "applicants": {
+            "$ref": "#/components/schemas/ApplicantList"
+          },
+          "applicationDate": {
+            "$ref": "#/components/schemas/ApplicationDate"
+          },
+          "applicationNumber": {
+            "$ref": "#/components/schemas/ApplicationNumber"
+          },
+          "designNumber": {
+            "$ref": "#/components/schemas/DesignNumber"
+          },
+          "designRepresentationMeans": {
+            "$ref": "#/components/schemas/DesignRepresentationMeans"
+          },
+          "expiryDate": {
+            "$ref": "#/components/schemas/ExpiryDate"
+          },
+          "locarnoClasses": {
+            "$ref": "#/components/schemas/LocarnoClasses"
+          },
+          "locarnoClassification": {
+            "$ref": "#/components/schemas/LocarnoClassDetails"
+          },
+          "registrationDate": {
+            "$ref": "#/components/schemas/RegistrationDate"
+          },
+          "representatives": {
+            "$ref": "#/components/schemas/RepresentativeList"
+          },
+          "status": {
+            "$ref": "#/components/schemas/Status"
+          }
+        },
+        "required": [
+          "designNumber",
+          "applicationDate",
+          "status",
+          "applicants"
+        ],
+        "type": "object"
+      },
+      "Designer": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 512,
+            "type": "string"
+          }
+        },
+        "required": [
+          "identifier"
+        ],
+        "type": "object"
+      },
+      "EUOfficialLanguage": {
+        "enum": [
+          "bg",
+          "cs",
+          "da",
+          "de",
+          "el",
+          "en",
+          "es",
+          "et",
+          "fi",
+          "fr",
+          "hr",
+          "hu",
+          "it",
+          "lt",
+          "lv",
+          "mt",
+          "nl",
+          "pl",
+          "pt",
+          "ro",
+          "sk",
+          "sl",
+          "sv"
+        ],
+        "type": "string"
+      },
+      "ExpiryDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "LocarnoClassDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "classNumber": {
+            "pattern": "^[0-9]{2}(\\.[0-9]{2})?$",
+            "type": "string"
+          },
+          "description": {
+            "$ref": "#/components/schemas/ProductDescriptionDetails"
+          }
+        },
+        "required": [
+          "classNumber"
+        ],
+        "type": "object"
+      },
+      "LocarnoClassDetails": {
+        "items": {
+          "$ref": "#/components/schemas/LocarnoClassDetail"
+        },
+        "type": "array"
+      },
+      "LocarnoClasses": {
+        "items": {
+          "pattern": "^[0-9]{2}(\\.[0-9]{2})?$",
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "PageNumber": {
+        "default": 0,
+        "format": "int32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "PageSize": {
+        "default": 10,
+        "format": "int32",
+        "maximum": 100,
+        "minimum": 10,
+        "type": "integer"
+      },
+      "Person": {
+        "additionalProperties": false,
+        "properties": {
+          "identifier": {
+            "$ref": "#/components/schemas/PersonId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "office": {
+            "enum": [
+              "EM",
+              "WO"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "office",
+          "identifier"
+        ],
+        "type": "object"
+      },
+      "PersonId": {
+        "type": "string"
+      },
+      "PersonalReference": {
+        "maxLength": 30,
+        "pattern": "^[a-zA-Z0-9._\\\\-\\\\/\\\\\\\\]{1,30}$",
+        "type": "string"
+      },
+      "ProductDescription": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/EUOfficialLanguage"
+              }
+            ]
+          },
+          "terms": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "language",
+          "terms"
+        ],
+        "type": "object"
+      },
+      "ProductDescriptionDetails": {
+        "items": {
+          "$ref": "#/components/schemas/ProductDescription"
+        },
+        "type": "array"
+      },
+      "ProductIndication": {
+        "items": {
+          "additionalProperties": false,
+          "properties": {
+            "language": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/EUOfficialLanguage"
+                }
+              ]
+            },
+            "terms": {
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array"
+            }
+          },
+          "required": [
+            "language",
+            "terms"
+          ],
+          "type": "object"
+        },
+        "type": "array"
+      },
+      "RegistrationDate": {
+        "format": "date",
+        "type": "string"
+      },
+      "RepresentativeList": {
+        "items": {
+          "$ref": "#/components/schemas/Person"
+        },
+        "type": "array"
+      },
+      "Status": {
+        "enum": [
+          "REGISTERED_AND_FULLY_PUBLISHED",
+          "REGISTERED_AND_SUBJECT_TO_DEFERMENT",
+          "LACK_OF_EFFECTS",
+          "SURRENDERED",
+          "INVALIDITY_PROCEDURE_PENDING",
+          "DESIGN_DECLARED_INVALID",
+          "EXPIRED",
+          "REGISTRATION_PENDING",
+          "REGISTERED",
+          "RECEIVED",
+          "UNDER_EXAMINATION",
+          "APPEALED",
+          "WITHDRAWN",
+          "APPEALABLE",
+          "SPLIT",
+          "REFUSED"
+        ],
+        "type": "string"
+      },
+      "TotalElements": {
+        "format": "int32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "TotalPages": {
+        "format": "int32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "ViennaClass": {
+        "maxLength": 8,
+        "pattern": "^[0-9][0-9].[0-9][0-9].[0-9][0-9]|[0-9][0-9].[0-9][0-9]$",
+        "type": "string"
+      },
+      "ViennaClassification": {
+        "items": {
+          "$ref": "#/components/schemas/ViennaClass"
+        },
+        "type": "array"
+      },
+      "View": {
+        "additionalProperties": false,
+        "properties": {
+          "imageFormat": {
+            "enum": [
+              "JPG"
+            ],
+            "type": "string"
+          },
+          "order": {
+            "format": "int32",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "viennaClasses": {
+            "$ref": "#/components/schemas/ViennaClassification"
+          }
+        },
+        "required": [
+          "order",
+          "imageFormat"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

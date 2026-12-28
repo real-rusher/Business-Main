@@ -1,0 +1,18 @@
+{
+    "actorSpecification": 1,
+    "name": "eu-design-search-watch",
+    "title": "EU Design Search & Watch: Registered Designs",
+    "description": "Check products against registered EU designs, monitor new registrations and track expiry dates. Official data source, batch input, only-new mode.",
+    "version": "1.0",
+    "buildTag": "latest",
+    "minMemoryMbytes": 256,
+    "maxMemoryMbytes": 1024,
+    "dockerfile": "./Dockerfile",
+    "readme": "../README.md",
+    "changelog": "../CHANGELOG.md",
+    "input": "./input_schema.json",
+    "output": "./output_schema.json",
+    "storages": {
+        "dataset": "./dataset_schema.json"
+    }
+}
