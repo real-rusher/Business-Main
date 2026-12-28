@@ -150,6 +150,7 @@ class DesignSearchClient:
                 if response is None:
                     continue
                 if response.status_code in (400, 401, 403):
+                    logger.warning("EUIPO sign-in answered %d", response.status_code)
                     raise ConfigurationError(
                         "The EUIPO sign-in was refused. This is a problem on our side, "
                         "please report it in the Issues tab"
