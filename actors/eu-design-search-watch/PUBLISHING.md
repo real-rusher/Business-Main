@@ -14,6 +14,7 @@ Am 29.12.2026 in der EUIPO-Sandbox bestätigt:
 - Alle vier Modi liefen auf Apify durch. Die Überwachung meldete beim zweiten Lauf keine schon bekannten Designs.
 - Hauptklassen wie `26` lehnt die Schnittstelle ab. Das Tool fragt deshalb alle Unterklassen ab.
 - Einzelne Datensätze liefern dauerhaft Fehler 500 (zum Beispiel `099044001-0003`). Das Tool nutzt dann die Daten aus der Suche.
+- In der Sandbox fehlen viele Vorschaubilder (4 von 10 geprüften Designs hatten eins). Das Feld bleibt dann leer. Im Echtbetrieb prüfen.
 - Das Anfragelimit liegt bei 35.000, der Zeitraum ist nicht angegeben.
 
 Der Echtbetrieb ist noch nicht getestet.
@@ -31,12 +32,12 @@ Client ID und Secret gehören nur in die Umgebungsvariablen des Actors: Apify Co
 | `EUIPO_ENVIRONMENT` | zuerst `sandbox`, später `production` | nein |
 | `EUIPO_SELF_CHECK` | `true` nur für den Sandbox-Test | nein |
 
-Die beiden unteren Werte sind für den Sandbox-Test schon eingetragen. Sandbox und Echtbetrieb haben getrennte Zugangsdaten. Änderungen wirken erst nach einem neuen Build.
+Alle Werte sind für die Sandbox eingetragen, der Selbsttest ist ausgeschaltet. Sandbox und Echtbetrieb haben getrennte Zugangsdaten. Änderungen wirken erst nach einem neuen Build.
 
 ## Reihenfolge
 
-1. Sandbox-Zugang eintragen, Build und einen Lauf starten. Der Bericht steht im Key-Value-Store unter `SELF_CHECK`.
-2. Auffälligkeiten beheben, `EUIPO_SELF_CHECK` löschen und jeden Modus einmal in der Sandbox laufen lassen.
+1. Erledigt: Sandbox-Zugang, Selbsttest (Bericht im Key-Value-Store unter `SELF_CHECK`).
+2. Erledigt: alle vier Modi in der Sandbox.
 3. Zugang für den Echtbetrieb eintragen, `EUIPO_ENVIRONMENT` auf `production` stellen und wieder jeden Modus testen.
 4. Unter **Publishing** das öffentliche Profil und die Zahlungsdaten hinterlegen, danach die Preise einrichten (unten).
 5. Nach dem Merge unter **Source** den Branch auf `main` umstellen und neu bauen.

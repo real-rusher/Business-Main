@@ -99,7 +99,7 @@ class DesignSearchClient:
         return self._json(await self._get(f"/designs/{number}", params, attempts=attempts))
 
     async def thumbnail(self, number: str, order: int = 1) -> tuple[bytes, str]:
-        response = await self._get(f"/designs/{number}/views/{order}/thumbnail")
+        response = await self._get(f"/designs/{number}/views/{order}/thumbnail", attempts=3)
         content_type = response.headers.get("content-type", "").split(";")[0].strip().lower()
         if not content_type.startswith("image/") or len(response.content) > MAX_IMAGE_BYTES:
             raise RegisterError(f"No usable image for design {number}")
