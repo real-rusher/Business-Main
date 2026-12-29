@@ -14,6 +14,8 @@ from .errors import ActorError
 from .query import by_numbers, quote
 
 SORT = "registrationDate:desc"
+CORE = "designNumber,status,statusDate,renewalStatus,verbalElement,productIndications,views"
+NO_RECORDS = "*!(records,decisions,appeals)"
 
 
 async def run_checks(client: DesignSearchClient) -> dict[str, Any]:
@@ -40,10 +42,34 @@ async def run_checks(client: DesignSearchClient) -> dict[str, Any]:
         "searchFields": sorted({key for design in sample["designs"] for key in design}),
     }
 
-    detail = await client.design(number)
-    report["detail"] = {"ok": True, "fields": sorted(detail)}
-    indications = detail.get("productIndications") or []
-    report["indicationLanguages"] = [group.get("language") for group in indications]
+    report["sampleDates"] = [design.get("registrationDate") for design in sample["designs"]]
+
+    # The detail record is tried for several designs and in reduced forms.
+    detail: dict[str, Any] = {}
+    for design in sample["designs"][:4]:
+        candidate = design["designNumber"]
+        for label, fields in (("full", None), ("noRecords", NO_RECORDS), ("core", CORE)):
+
+            async def fetch(candidate: str = candidate, fields: str | None = fields) -> list[str]:
+                nonlocal detail
+                found = await client.design(candidate, fields=fields, attempts=1)
+                detail = detail or found
+                return sorted(found)
+
+            await check(f"detail.{candidate}.{label}", fetch)
+
+    number = detail.get("designNumber", number)
+    first = next((d for d in sample["designs"] if d["designNumber"] == number), first)
+    report["indicationLanguages"] = [
+        group.get("language") for group in detail.get("productIndications") or []
+    ]
+    # Without a detail record, the class descriptions of the search result are used.
+    indications = detail.get("productIndications") or [
+        group
+        for item in first.get("locarnoClassification") or []
+        for group in item.get("description") or []
+    ]
+    report["terms"] = indications[:5]
     for group in indications[:3]:
         language, term = group.get("language"), group["terms"][0]
         own = f"designNumber=={number} and productIndications=="

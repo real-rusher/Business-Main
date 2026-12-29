@@ -183,6 +183,7 @@ class FakeEuipo:
         self.queries: list[str] = []
         self.paths: list[str] = []
         self.token_requests = 0
+        self.broken_details: set[str] = set()
         self.failures: list[httpx.Response] = []
         self.token_response: httpx.Response | None = None
 
@@ -220,6 +221,8 @@ class FakeEuipo:
             return httpx.Response(
                 200, content=b"\xff\xd8jpg", headers={"content-type": "image/jpeg"}
             )
+        if number in self.broken_details:
+            return httpx.Response(500, json={"title": "General error", "status": 500})
         validate("Design", found)
         return httpx.Response(200, json=found)
 

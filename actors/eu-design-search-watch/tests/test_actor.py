@@ -207,3 +207,11 @@ async def test_failures_have_clear_messages(run_actor: RunActor, monkeypatch) ->
     monkeypatch.delenv("EUIPO_CLIENT_SECRET")
     missing = await run_actor(FakeEuipo([]), productTerms=["lamp"])
     assert "not configured" in missing.message
+
+
+async def test_faulty_detail_record_does_not_stop_the_run(run_actor: RunActor) -> None:
+    fake = FakeEuipo(lamps(2))
+    fake.broken_details = {"000000002-0001"}
+    result = await run_actor(fake, productTerms=["lamp"], includeDetails=True)
+    assert result.exit_code == 0
+    assert [row["viewCount"] for row in result.rows] == [None, 2]

@@ -21,7 +21,7 @@ from .delivery import (
     charge_thumbnails,
     push,
 )
-from .errors import InputError, NotFoundError, QuotaError, RegisterError
+from .errors import InputError, QuotaError, RegisterError
 from .query import build_query, by_numbers
 from .records import compare, snapshot, to_row
 from .settings import ActorInput, Environment, Mode
@@ -257,7 +257,10 @@ class Runner:
         if self.params.needs_details and not item.free:
             try:
                 item.design = design = {**design, **await self.client.design(item.number)}
-            except NotFoundError:
+            except QuotaError:
+                raise
+            except RegisterError:
+                # One faulty record in the register must not cost the user the whole run.
                 logger.warning("No detail record for %s, using the search result", item.number)
         return to_row(
             design,

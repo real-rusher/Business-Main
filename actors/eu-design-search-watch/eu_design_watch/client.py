@@ -92,8 +92,11 @@ class DesignSearchClient:
             if not designs or seen >= limit or page >= int(payload.get("totalPages") or 0):
                 return
 
-    async def design(self, number: str) -> dict[str, Any]:
-        return self._json(await self._get(f"/designs/{number}"))
+    async def design(
+        self, number: str, *, fields: str | None = None, attempts: int = 3
+    ) -> dict[str, Any]:
+        params: dict[str, str | int] | None = {"fields": fields} if fields else None
+        return self._json(await self._get(f"/designs/{number}", params, attempts=attempts))
 
     async def thumbnail(self, number: str, order: int = 1) -> tuple[bytes, str]:
         response = await self._get(f"/designs/{number}/views/{order}/thumbnail")
@@ -112,9 +115,15 @@ class DesignSearchClient:
             raise RegisterError("The EUIPO service sent an unreadable answer")
         return payload
 
-    async def _get(self, path: str, params: dict[str, str | int] | None = None) -> httpx.Response:
+    async def _get(
+        self,
+        path: str,
+        params: dict[str, str | int] | None = None,
+        *,
+        attempts: int = MAX_ATTEMPTS,
+    ) -> httpx.Response:
         renewed = False
-        for attempt in range(1, MAX_ATTEMPTS + 1):
+        for attempt in range(1, attempts + 1):
             token = await self._access_token()
             headers = {
                 "Authorization": f"Bearer {token}",
@@ -206,7 +215,13 @@ class DesignSearchClient:
                 return None
             if response.status_code < 500:
                 return response
-            logger.warning("EUIPO answered %d, attempt %d", response.status_code, attempt)
+            logger.warning(
+                "EUIPO answered %d for %s, attempt %d: %s",
+                response.status_code,
+                httpx.URL(url).path,
+                attempt,
+                _detail(response) or "no details",
+            )
         if attempt < MAX_ATTEMPTS:
             await self._sleep(2.0 ** (attempt - 1) + random.uniform(0, 1))
         return None
@@ -221,11 +236,7 @@ class DesignSearchClient:
     @staticmethod
     def _raise_for(response: httpx.Response) -> None:
         code = response.status_code
-        try:
-            problem = response.json()
-            detail = str(problem.get("detail") or problem.get("title") or "")[:300]
-        except (ValueError, AttributeError):
-            detail = ""
+        detail = _detail(response)
         if code != 404:
             logger.warning("EUIPO answered %d: %s", code, detail or "no details")
         if 300 <= code < 400:
@@ -240,6 +251,15 @@ class DesignSearchClient:
                 "please report it in the Issues tab"
             )
         raise RegisterError(f"EUIPO rejected the request ({code}). {detail}".strip())
+
+
+def _detail(response: httpx.Response) -> str:
+    """Return the explanation from an RFC 7807 problem answer, if there is one."""
+    try:
+        problem = response.json()
+        return str(problem.get("detail") or problem.get("title") or "")[:300]
+    except (ValueError, AttributeError):
+        return ""
 
 
 def _seconds(response: httpx.Response, header: str) -> float | None:
