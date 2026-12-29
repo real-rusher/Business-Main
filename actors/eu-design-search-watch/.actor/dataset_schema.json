@@ -1,0 +1,311 @@
+{
+    "actorSpecification": 1,
+    "fields": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+            "designNumber": {
+                "type": "string",
+                "description": "Design number in the EU register"
+            },
+            "productTerms": {
+                "type": "array",
+                "description": "Product names in the chosen language",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "locarnoClasses": {
+                "type": "array",
+                "description": "Locarno classes",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "verbalElement": {
+                "type": "string",
+                "description": "Word element shown in the design. Needs full details",
+                "nullable": true
+            },
+            "applicantNames": {
+                "type": "array",
+                "description": "Owner names",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "applicantIds": {
+                "type": "array",
+                "description": "EUIPO owner IDs",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "representativeNames": {
+                "type": "array",
+                "description": "Names of the representatives",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "status": {
+                "type": "string",
+                "description": "Status in the register",
+                "nullable": true
+            },
+            "statusDate": {
+                "type": "string",
+                "description": "Date of the current status. Needs full details",
+                "nullable": true
+            },
+            "applicationDate": {
+                "type": "string",
+                "description": "Filing date",
+                "nullable": true
+            },
+            "registrationDate": {
+                "type": "string",
+                "description": "Registration date",
+                "nullable": true
+            },
+            "expiryDate": {
+                "type": "string",
+                "description": "End of the current protection period",
+                "nullable": true
+            },
+            "daysUntilExpiry": {
+                "type": "integer",
+                "description": "Days until the expiry date, negative if it has passed",
+                "nullable": true
+            },
+            "renewalStatus": {
+                "type": "string",
+                "description": "Renewal status. Needs full details",
+                "nullable": true
+            },
+            "representationType": {
+                "type": "string",
+                "description": "STATIC, 3D or VIDEO",
+                "nullable": true
+            },
+            "viewCount": {
+                "type": "integer",
+                "description": "Number of views. Needs full details",
+                "nullable": true
+            },
+            "thumbnailUrl": {
+                "type": "string",
+                "description": "Link to the saved preview image",
+                "nullable": true
+            },
+            "officialUrl": {
+                "type": "string",
+                "description": "Page of the design in the official register"
+            },
+            "matchedTerms": {
+                "type": "array",
+                "description": "Your product terms that found this design",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "changeType": {
+                "type": "string",
+                "description": "new or changed, in watch mode only",
+                "nullable": true
+            },
+            "changedFields": {
+                "type": "array",
+                "description": "Fields that changed since the last run",
+                "items": {
+                    "type": "string"
+                }
+            },
+            "previousValues": {
+                "type": "object",
+                "description": "Values before the change",
+                "nullable": true
+            },
+            "retrievedAt": {
+                "type": "string",
+                "description": "Time of retrieval in UTC"
+            }
+        },
+        "required": [
+            "designNumber",
+            "officialUrl",
+            "retrievedAt"
+        ]
+    },
+    "views": {
+        "overview": {
+            "title": "Designs",
+            "description": "Main facts of every design",
+            "transformation": {
+                "fields": [
+                    "thumbnailUrl",
+                    "designNumber",
+                    "productTerms",
+                    "applicantNames",
+                    "locarnoClasses",
+                    "status",
+                    "registrationDate",
+                    "expiryDate",
+                    "matchedTerms",
+                    "officialUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "thumbnailUrl": {
+                        "label": "Preview",
+                        "format": "image"
+                    },
+                    "designNumber": {
+                        "label": "Design number",
+                        "format": "text"
+                    },
+                    "productTerms": {
+                        "label": "Products",
+                        "format": "array"
+                    },
+                    "applicantNames": {
+                        "label": "Owner",
+                        "format": "array"
+                    },
+                    "locarnoClasses": {
+                        "label": "Locarno",
+                        "format": "array"
+                    },
+                    "status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "registrationDate": {
+                        "label": "Registered",
+                        "format": "text"
+                    },
+                    "expiryDate": {
+                        "label": "Expires",
+                        "format": "text"
+                    },
+                    "matchedTerms": {
+                        "label": "Matched terms",
+                        "format": "array"
+                    },
+                    "officialUrl": {
+                        "label": "Register page",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "changes": {
+            "title": "Changes",
+            "description": "New and changed designs in watch mode",
+            "transformation": {
+                "fields": [
+                    "changeType",
+                    "designNumber",
+                    "productTerms",
+                    "applicantNames",
+                    "changedFields",
+                    "status",
+                    "registrationDate",
+                    "officialUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "changeType": {
+                        "label": "Change",
+                        "format": "text"
+                    },
+                    "designNumber": {
+                        "label": "Design number",
+                        "format": "text"
+                    },
+                    "productTerms": {
+                        "label": "Products",
+                        "format": "array"
+                    },
+                    "applicantNames": {
+                        "label": "Owner",
+                        "format": "array"
+                    },
+                    "changedFields": {
+                        "label": "Changed fields",
+                        "format": "array"
+                    },
+                    "status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "registrationDate": {
+                        "label": "Registered",
+                        "format": "text"
+                    },
+                    "officialUrl": {
+                        "label": "Register page",
+                        "format": "link"
+                    }
+                }
+            }
+        },
+        "expiry": {
+            "title": "Expiry dates",
+            "description": "Protection periods and renewal status",
+            "transformation": {
+                "fields": [
+                    "designNumber",
+                    "productTerms",
+                    "applicantNames",
+                    "status",
+                    "expiryDate",
+                    "daysUntilExpiry",
+                    "renewalStatus",
+                    "officialUrl"
+                ]
+            },
+            "display": {
+                "component": "table",
+                "properties": {
+                    "designNumber": {
+                        "label": "Design number",
+                        "format": "text"
+                    },
+                    "productTerms": {
+                        "label": "Products",
+                        "format": "array"
+                    },
+                    "applicantNames": {
+                        "label": "Owner",
+                        "format": "array"
+                    },
+                    "status": {
+                        "label": "Status",
+                        "format": "text"
+                    },
+                    "expiryDate": {
+                        "label": "Expires",
+                        "format": "text"
+                    },
+                    "daysUntilExpiry": {
+                        "label": "Days left",
+                        "format": "number"
+                    },
+                    "renewalStatus": {
+                        "label": "Renewal",
+                        "format": "text"
+                    },
+                    "officialUrl": {
+                        "label": "Register page",
+                        "format": "link"
+                    }
+                }
+            }
+        }
+    }
+}

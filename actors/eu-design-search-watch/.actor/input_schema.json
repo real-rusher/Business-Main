@@ -1,0 +1,253 @@
+{
+    "title": "EU Design Search & Watch",
+    "description": "Search registered EU designs, check a product list, watch for new registrations or list the designs of an owner.",
+    "type": "object",
+    "schemaVersion": 1,
+    "properties": {
+        "mode": {
+            "title": "Mode",
+            "type": "string",
+            "description": "<b>Search</b>: one merged result list. <b>Batch</b>: check a product list term by term. <b>Watch</b>: report only new and changed designs since the last run. <b>Portfolio</b>: all designs of an owner, soonest expiry first.",
+            "editor": "select",
+            "enum": [
+                "search",
+                "batch",
+                "watch",
+                "portfolio"
+            ],
+            "enumTitles": [
+                "Search",
+                "Batch: check a product list",
+                "Watch: only new and changed designs",
+                "Portfolio: designs of an owner"
+            ],
+            "default": "search"
+        },
+        "productTerms": {
+            "title": "Product terms",
+            "type": "array",
+            "description": "Products as they are named in the register, for example <code>table lamp</code> or <code>drinking bottles</code>. Up to 100 terms. Upper and lower case do not matter. You can place your own <code>*</code> wildcards.",
+            "editor": "stringList",
+            "prefill": [
+                "table lamp"
+            ],
+            "maxItems": 100
+        },
+        "exactTerms": {
+            "title": "Match terms exactly",
+            "type": "boolean",
+            "description": "Off: <code>lamp</code> also finds <code>table lamps</code>. On: only the exact product name matches.",
+            "default": false
+        },
+        "locarnoClasses": {
+            "title": "Locarno classes",
+            "type": "array",
+            "description": "Official product classes. <code>26.05</code> is one subclass (lamps), <code>26</code> covers the whole class.",
+            "editor": "stringList",
+            "sectionCaption": "More filters",
+            "sectionDescription": "All filters are combined. Entries within one list are alternatives.",
+            "maxItems": 50
+        },
+        "applicantNames": {
+            "title": "Owner names",
+            "type": "array",
+            "description": "Company or person that owns the designs. Parts of a name are enough. Required in portfolio mode, unless you give an owner ID.",
+            "editor": "stringList",
+            "maxItems": 50
+        },
+        "applicantIds": {
+            "title": "Owner IDs",
+            "type": "array",
+            "description": "EUIPO owner ID, more precise than a name. You find it in the <code>applicantIds</code> field of any result.",
+            "editor": "stringList",
+            "maxItems": 50
+        },
+        "registeredFrom": {
+            "title": "Registered from",
+            "type": "string",
+            "description": "First registration date to include.",
+            "editor": "datepicker",
+            "dateType": "absolute",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+        },
+        "registeredTo": {
+            "title": "Registered to",
+            "type": "string",
+            "description": "Last registration date to include.",
+            "editor": "datepicker",
+            "dateType": "absolute",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "nullable": true
+        },
+        "statuses": {
+            "title": "Statuses",
+            "type": "array",
+            "description": "Leave empty for all statuses.",
+            "editor": "select",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "REGISTERED_AND_FULLY_PUBLISHED",
+                    "REGISTERED_AND_SUBJECT_TO_DEFERMENT",
+                    "LACK_OF_EFFECTS",
+                    "SURRENDERED",
+                    "INVALIDITY_PROCEDURE_PENDING",
+                    "DESIGN_DECLARED_INVALID",
+                    "EXPIRED",
+                    "REGISTRATION_PENDING",
+                    "REGISTERED",
+                    "RECEIVED",
+                    "UNDER_EXAMINATION",
+                    "APPEALED",
+                    "WITHDRAWN",
+                    "APPEALABLE",
+                    "SPLIT",
+                    "REFUSED"
+                ],
+                "enumTitles": [
+                    "Registered and fully published",
+                    "Registered, publication deferred",
+                    "Lack of effects",
+                    "Surrendered",
+                    "Invalidity procedure pending",
+                    "Declared invalid",
+                    "Expired",
+                    "Registration pending",
+                    "Registered",
+                    "Received",
+                    "Under examination",
+                    "Appealed",
+                    "Withdrawn",
+                    "Appealable",
+                    "Split",
+                    "Refused"
+                ]
+            }
+        },
+        "expiringWithinDays": {
+            "title": "Expiring within (days)",
+            "type": "integer",
+            "description": "Only designs whose current protection period ends within this number of days.",
+            "minimum": 1,
+            "maximum": 9200,
+            "nullable": true
+        },
+        "includeExpired": {
+            "title": "Include expired designs in the portfolio",
+            "type": "boolean",
+            "description": "Portfolio mode lists designs with a current protection period. Turn this on to add expired ones.",
+            "default": false
+        },
+        "watchName": {
+            "title": "Watch name",
+            "type": "string",
+            "description": "Required in watch mode. The Actor remembers under this name what it has already reported. Keep the name and the filters the same in every scheduled run.",
+            "editor": "textfield",
+            "maxLength": 100,
+            "nullable": true,
+            "sectionCaption": "Watch settings",
+            "sectionDescription": "Used in watch mode only."
+        },
+        "reportExisting": {
+            "title": "Report existing designs in the first run",
+            "type": "boolean",
+            "description": "Off: the first run only saves the starting point and returns no rows. On: it also returns the designs that already exist.",
+            "default": false
+        },
+        "resetWatch": {
+            "title": "Reset watch",
+            "type": "boolean",
+            "description": "Forget the saved state and start over. Turn it off again after one run.",
+            "default": false
+        },
+        "maxResults": {
+            "title": "Maximum results",
+            "type": "integer",
+            "description": "Upper limit for search, portfolio and watch mode. In watch mode, further changes are kept for the next run.",
+            "minimum": 1,
+            "maximum": 5000,
+            "default": 100,
+            "prefill": 20,
+            "sectionCaption": "Output",
+            "sectionDescription": "Size and content of the result."
+        },
+        "maxResultsPerTerm": {
+            "title": "Maximum results per term (batch mode)",
+            "type": "integer",
+            "description": "The newest designs for each product term. The run summary always shows the total number of matches.",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 10
+        },
+        "includeDetails": {
+            "title": "Add full details",
+            "type": "boolean",
+            "description": "Adds word element, status date, renewal status and number of views. Slower, because every design is requested separately. Always on in portfolio mode.",
+            "default": false
+        },
+        "includeImages": {
+            "title": "Save preview images",
+            "type": "boolean",
+            "description": "Stores the first view of each design in the key-value store of the run and adds its link. Charged per image.",
+            "default": false
+        },
+        "language": {
+            "title": "Language of product terms",
+            "type": "string",
+            "description": "Language of the product names in the output. English is used where no translation exists.",
+            "editor": "select",
+            "enum": [
+                "bg",
+                "cs",
+                "da",
+                "de",
+                "el",
+                "en",
+                "es",
+                "et",
+                "fi",
+                "fr",
+                "hr",
+                "hu",
+                "it",
+                "lt",
+                "lv",
+                "mt",
+                "nl",
+                "pl",
+                "pt",
+                "ro",
+                "sk",
+                "sl",
+                "sv"
+            ],
+            "enumTitles": [
+                "Bulgarian",
+                "Czech",
+                "Danish",
+                "German",
+                "Greek",
+                "English",
+                "Spanish",
+                "Estonian",
+                "Finnish",
+                "French",
+                "Croatian",
+                "Hungarian",
+                "Italian",
+                "Lithuanian",
+                "Latvian",
+                "Maltese",
+                "Dutch",
+                "Polish",
+                "Portuguese",
+                "Romanian",
+                "Slovak",
+                "Slovenian",
+                "Swedish"
+            ],
+            "default": "en"
+        }
+    }
+}
