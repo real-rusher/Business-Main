@@ -184,11 +184,11 @@
                     },
                     "registrationDate": {
                         "label": "Registered",
-                        "format": "date"
+                        "format": "text"
                     },
                     "expiryDate": {
                         "label": "Expires",
-                        "format": "date"
+                        "format": "text"
                     },
                     "matchedTerms": {
                         "label": "Matched terms",
@@ -245,7 +245,7 @@
                     },
                     "registrationDate": {
                         "label": "Registered",
-                        "format": "date"
+                        "format": "text"
                     },
                     "officialUrl": {
                         "label": "Register page",
@@ -290,7 +290,7 @@
                     },
                     "expiryDate": {
                         "label": "Expires",
-                        "format": "date"
+                        "format": "text"
                     },
                     "daysUntilExpiry": {
                         "label": "Days left",
