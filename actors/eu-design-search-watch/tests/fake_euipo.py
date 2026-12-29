@@ -188,6 +188,8 @@ class FakeEuipo:
         self.paths: list[str] = []
         self.token_requests = 0
         self.broken_details: set[str] = set()
+        # Observed in the sandbox: a few search results come without product names.
+        self.unnamed: set[str] = set()
         self.failures: list[httpx.Response] = []
         self.token_response: httpx.Response | None = None
 
@@ -216,7 +218,7 @@ class FakeEuipo:
         path = request.url.path.removeprefix("/design-search")
         self.paths.append(path)
         if path == "/designs":
-            return self._search(request.url.params, request.headers["accept-language"])
+            return self._search(request.url.params)
         number = path.split("/")[2]
         found = next((d for d in self.designs if d["designNumber"] == number), None)
         if not found:
@@ -230,7 +232,7 @@ class FakeEuipo:
         validate("Design", found)
         return httpx.Response(200, json=found)
 
-    def _search(self, params: httpx.QueryParams, language: str) -> httpx.Response:
+    def _search(self, params: httpx.QueryParams) -> httpx.Response:
         query, page, size = params["query"], int(params["page"]), int(params["size"])
         self.queries.append(query)
         assert len(query) <= 5000 and page >= 0 and 10 <= size <= 100
@@ -248,18 +250,7 @@ class FakeEuipo:
         payload = {
             "designs": [
                 {k: v for k, v in d.items() if k not in DETAIL_ONLY}
-                | {
-                    # Observed in the sandbox: other languages are left out of search results.
-                    "locarnoClassification": [
-                        entry
-                        | {
-                            "description": [
-                                g for g in entry["description"] if g["language"] == language
-                            ]
-                        }
-                        for entry in d["locarnoClassification"]
-                    ]
-                }
+                | ({"locarnoClassification": []} if d["designNumber"] in self.unnamed else {})
                 for d in found[page * size : (page + 1) * size]
             ],
             "size": size,

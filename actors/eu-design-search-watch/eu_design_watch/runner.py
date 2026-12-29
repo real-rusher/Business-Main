@@ -24,7 +24,7 @@ from .delivery import (
 from .errors import InputError, QuotaError, RegisterError
 from .query import build_query, by_numbers
 from .records import compare, product_terms, snapshot, to_row
-from .settings import ActorInput, Environment, Language, Mode
+from .settings import ActorInput, Environment, Mode
 from .watch import WatchState
 
 logger = logging.getLogger(f"apify.{__name__}")
@@ -240,7 +240,6 @@ class Runner:
             self.stopped_by_budget = True
             return []
         rows = await asyncio.gather(*(self._complete(item) for item in items))
-        await self._add_english_terms(rows)
         entries = list(zip(items, rows, strict=True))
         if self.params.include_images:
             await self._add_images(entries if limit is None else entries[:limit])
@@ -255,7 +254,9 @@ class Runner:
 
     async def _complete(self, item: Item) -> dict[str, Any]:
         design = item.design
-        if self.params.needs_details and not item.free:
+        # Some search results come without product names, the detail record has them.
+        incomplete = not product_terms(design, self.params.language)
+        if (self.params.needs_details or incomplete) and not item.free:
             try:
                 item.design = design = {**design, **await self.client.design(item.number)}
             except QuotaError:
@@ -270,17 +271,6 @@ class Runner:
             matched_terms=item.terms,
             change=item.change,
         )
-
-    async def _add_english_terms(self, rows: list[dict[str, Any]]) -> None:
-        """EUIPO sends no product names at all when a design has none in the asked language."""
-        missing = {row["designNumber"]: row for row in rows if not row["productTerms"]}
-        if not missing or self.params.language is Language.EN:
-            return
-        query = by_numbers(list(missing))
-        payload = await self.client.search_page(query, language=Language.EN)
-        for design in payload["designs"]:
-            if row := missing.get(design["designNumber"]):
-                row["productTerms"] = product_terms(design, Language.EN)
 
     async def _add_images(self, entries: list[tuple[Item, dict[str, Any]]]) -> None:
         budget = affordable(EVENT_THUMBNAIL)
