@@ -4,16 +4,17 @@ Interne Anleitung für die Betreiber. Sie erscheint nicht im Store.
 
 ## Stand
 
-Alle Tests laufen gegen einen Nachbau, der die veröffentlichte Schnittstellenbeschreibung (Design Search API 1.1.0) und deren Abfragesprache prüft. **Mit echten EUIPO-Daten ist noch nichts getestet.**
+Die automatischen Tests laufen gegen einen Nachbau, der die veröffentlichte Schnittstellenbeschreibung (Design Search API 1.1.0) und deren Abfragesprache prüft.
 
-Offen bis zum Sandbox-Test:
+Am 29.12.2026 in der EUIPO-Sandbox bestätigt:
 
-- Findet die Suche Teilwörter (`"*lamp*"`), auch bei anderer Groß- und Kleinschreibung?
-- In welchen Sprachen sind Produktbegriffe durchsuchbar?
-- Schließt eine Hauptklasse wie `26` alle Unterklassen ein?
-- Klappt das Blättern bis Treffer 5.000?
-- Kommen Vorschaubilder an, und wie hoch ist das Anfragelimit?
-- Akzeptiert das EUIPO die Serveradressen von Apify?
+- Teilwörter werden gefunden, Groß- und Kleinschreibung spielt keine Rolle.
+- Inhabersuche mit Namensteilen, Abruf nach Nummern, Blättern bis Treffer 5.000 und Vorschaubilder funktionieren.
+- Hauptklassen wie `26` lehnt die Schnittstelle ab. Das Tool fragt deshalb alle Unterklassen ab.
+- Einzelne Datensätze liefern dauerhaft Fehler 500 (zum Beispiel `099044001-0003`). Das Tool nutzt dann die Daten aus der Suche.
+- Das Anfragelimit liegt bei 35.000, der Zeitraum ist nicht angegeben.
+
+Der Echtbetrieb ist noch nicht getestet.
 
 Der private Actor ist in Apify angelegt und gebaut: Titel, Kurzbeschreibung, Bild, SEO-Texte und eingeschränkte Berechtigungen sind gesetzt.
 

@@ -90,8 +90,8 @@ async def run_checks(client: DesignSearchClient) -> dict[str, Any]:
 
     if first.get("locarnoClasses"):
         main_class = first["locarnoClasses"][0][:2]
-        await check("locarno.mainOnly", lambda: count(f"locarnoClasses=={main_class}"))
-        await check("locarno.wildcard", lambda: count(f"locarnoClasses=={main_class}.*"))
+        subclasses = ",".join(f"{main_class}.{sub:02d}" for sub in (*range(1, 21), 99))
+        await check("locarno.mainClass", lambda: count(f"locarnoClasses=in=({subclasses})"))
     if first["applicants"][0].get("name"):
         owner = first["applicants"][0]["name"]
         await check("owner.wildcard", lambda: count(f"applicants.name=={quote(f'*{owner}*')}"))

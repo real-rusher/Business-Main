@@ -38,7 +38,7 @@ def test_query_combines_filters() -> None:
     text = query(
         "lamp",
         productTerms=["lamp"],
-        locarnoClasses=["26-5", "06"],
+        locarnoClasses=["26-5", "6.1"],
         applicantNames=["Example"],
         applicantIds=["1001"],
         registeredFrom="2024-01-01",
@@ -47,7 +47,7 @@ def test_query_combines_filters() -> None:
     )
     assert text == (
         'productIndications=="*lamp*" and '
-        "(locarnoClasses==26.05 or (locarnoClasses==06 or locarnoClasses==06.*)) and "
+        "locarnoClasses=in=(26.05,06.01) and "
         '(applicants.name=="*Example*" or applicants.identifier=="1001") and '
         "registrationDate>=2024-01-01 and status=in=(REGISTERED,EXPIRED) and "
         "expiryDate>=2026-12-28 and expiryDate<=2027-01-27"
@@ -61,6 +61,14 @@ def test_special_characters_cannot_change_the_query(name: str) -> None:
     owner = [{"office": "EM", "identifier": "9", "name": name}]
     assert Rsql(text).matches(design(1, applicants=owner))
     assert not Rsql(text).matches(design(2, status="EXPIRED"))
+
+
+def test_main_class_covers_its_subclasses() -> None:
+    text = query(locarnoClasses=["26"])
+    assert text.startswith("locarnoClasses=in=(26.01,") and text.endswith(",26.20,26.99)")
+    assert Rsql(text).matches(design(1))
+    assert not Rsql(text).matches(design(1, locarnoClasses=["06.01"]))
+    assert len(query(locarnoClasses=[f"{n:02d}" for n in range(1, 33)])) < 5000
 
 
 def test_exact_terms_and_own_wildcards() -> None:

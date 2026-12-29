@@ -99,7 +99,11 @@ class Rsql:
         _, operator = self._next()
         if operator not in FIELDS.get(name, set()):
             raise ValueError(f"Query error: {name} {operator} is not supported")
-        return self._compare(self._values(name), operator, self._arguments())
+        wanted = self._arguments()
+        # Observed in the sandbox on 2026-12-29: neither 26 nor 26.* is accepted.
+        if name == "locarnoClasses" and not all(re.fullmatch(r"\d{2}\.\d{2}", w) for w in wanted):
+            raise ValueError("Query error: locarnoClasses: expected format '^[0-9]{2}\\.[0-9]{2}$'")
+        return self._compare(self._values(name), operator, wanted)
 
     def _arguments(self) -> list[str]:
         if self._peek() != ("punct", "("):

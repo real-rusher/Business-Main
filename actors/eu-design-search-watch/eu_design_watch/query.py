@@ -25,11 +25,21 @@ def _any(parts: Iterable[str]) -> str:
     return items[0] if len(items) == 1 else "(" + " or ".join(items) + ")"
 
 
-def _locarno(value: str) -> str:
-    if "." in value:
-        return f"locarnoClasses=={value}"
-    # A main class such as 06 also covers all of its subclasses.
-    return f"(locarnoClasses=={value} or locarnoClasses=={value}.*)"
+def _locarno(values: Iterable[str]) -> str:
+    """Match subclasses. The API only accepts the form 06.01, so 06 is spelled out.
+
+    No class has more than 20 numbered subclasses, and 99 is always "miscellaneous".
+    """
+    wanted: list[str] = []
+    for value in values:
+        if "." in value:
+            wanted.append(value)
+        else:
+            wanted += [f"{value}.{sub:02d}" for sub in (*range(1, 21), 99)]
+    unique = list(dict.fromkeys(wanted))
+    if len(unique) == 1:
+        return f"locarnoClasses=={unique[0]}"
+    return f"locarnoClasses=in=({','.join(unique)})"
 
 
 def build_query(params: ActorInput, *, term: str | None, today: date) -> str:
@@ -38,7 +48,7 @@ def build_query(params: ActorInput, *, term: str | None, today: date) -> str:
     if term:
         parts.append(f"productIndications=={_pattern(term, contains=not params.exact_terms)}")
     if params.locarno_classes:
-        parts.append(_any(_locarno(value) for value in params.locarno_classes))
+        parts.append(_locarno(params.locarno_classes))
     owners = [f"applicants.name=={_pattern(n, contains=True)}" for n in params.applicant_names]
     owners += [f"applicants.identifier=={quote(value)}" for value in params.applicant_ids]
     if owners:
