@@ -215,3 +215,10 @@ async def test_faulty_detail_record_does_not_stop_the_run(run_actor: RunActor) -
     result = await run_actor(fake, productTerms=["lamp"], includeDetails=True)
     assert result.exit_code == 0
     assert [row["viewCount"] for row in result.rows] == [None, 2]
+
+
+async def test_missing_translation_falls_back_to_english(run_actor: RunActor) -> None:
+    fake = FakeEuipo([*lamps(1), design(90, **product("Lamp glasses", "26.07"))])
+    result = await run_actor(fake, productTerms=["lamp"], language="de")
+    terms = {row["designNumber"]: row["productTerms"] for row in result.rows}
+    assert terms == {"000000001-0001": ["Tischleuchten"], "000000090-0001": ["Lamp glasses"]}

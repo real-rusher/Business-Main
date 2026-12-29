@@ -37,7 +37,7 @@ def _terms(groups: Any, language: Language) -> list[str]:
     return []
 
 
-def _product_terms(design: dict[str, Any], language: Language) -> list[str]:
+def product_terms(design: dict[str, Any], language: Language) -> list[str]:
     terms = _terms(design.get("productIndications"), language)
     if not terms:
         for item in design.get("locarnoClassification") or []:
@@ -75,7 +75,7 @@ def to_row(
     change = change or {}
     return {
         "designNumber": number,
-        "productTerms": _product_terms(design, language),
+        "productTerms": product_terms(design, language),
         "locarnoClasses": _locarno(design),
         "verbalElement": design.get("verbalElement"),
         "applicantNames": _names(applicants),

@@ -66,12 +66,18 @@ class DesignSearchClient:
         await self._http.aclose()
 
     async def search_page(
-        self, query: str, *, page: int = 0, size: int = MAX_PAGE_SIZE, sort: str | None = None
+        self,
+        query: str,
+        *,
+        page: int = 0,
+        size: int = MAX_PAGE_SIZE,
+        sort: str | None = None,
+        language: Language | None = None,
     ) -> dict[str, Any]:
         params: dict[str, str | int] = {"query": query, "page": page, "size": size}
         if sort:
             params["sort"] = sort
-        payload = self._json(await self._get("/designs", params))
+        payload = self._json(await self._get("/designs", params, language=language))
         if not isinstance(payload.get("designs"), list):
             raise RegisterError("The EUIPO service sent a search result in an unknown format")
         return payload
@@ -121,6 +127,7 @@ class DesignSearchClient:
         params: dict[str, str | int] | None = None,
         *,
         attempts: int = MAX_ATTEMPTS,
+        language: Language | None = None,
     ) -> httpx.Response:
         renewed = False
         for attempt in range(1, attempts + 1):
@@ -128,7 +135,7 @@ class DesignSearchClient:
             headers = {
                 "Authorization": f"Bearer {token}",
                 "X-IBM-Client-Id": self._env.client_id,
-                "Accept-Language": self._language.value,
+                "Accept-Language": (language or self._language).value,
             }
             response = await self._send("GET", self._env.api_url + path, attempt, params, headers)
             if response is None:

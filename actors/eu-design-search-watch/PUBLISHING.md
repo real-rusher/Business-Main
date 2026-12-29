@@ -10,6 +10,7 @@ Am 29.12.2026 in der EUIPO-Sandbox bestätigt:
 
 - Teilwörter werden gefunden, Groß- und Kleinschreibung spielt keine Rolle.
 - Inhabersuche mit Namensteilen, Abruf nach Nummern, Blättern bis Treffer 5.000 und Vorschaubilder funktionieren.
+- Die Suche mit deutschen Begriffen funktioniert. Fehlt einem Design die Übersetzung, liefert die Schnittstelle gar keinen Produktnamen. Das Tool holt dann den englischen nach.
 - Hauptklassen wie `26` lehnt die Schnittstelle ab. Das Tool fragt deshalb alle Unterklassen ab.
 - Einzelne Datensätze liefern dauerhaft Fehler 500 (zum Beispiel `099044001-0003`). Das Tool nutzt dann die Daten aus der Suche.
 - Das Anfragelimit liegt bei 35.000, der Zeitraum ist nicht angegeben.
